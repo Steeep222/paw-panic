@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>밀지 마냥! · Paw Panic</title>
 <style>
 @font-face{font-family:Jua;src:url(data:font/woff2;base64,TYPEFACE)}
@@ -55,9 +55,69 @@ dialog{width:min(455px,94vw);padding:24px 23px 29px;font-size:17px}dialog::backd
 @media(max-height:510px) and (orientation:landscape){.playing header,.playing footer{display:none}.playing #wrap{width:100%;min-width:0;padding:0}.playing #scene{height:100svh;aspect-ratio:auto;border:none;border-radius:0;box-shadow:none}.playing #touch{position:fixed;bottom:8px;left:2vw;width:96vw;opacity:.78;z-index:5}.playing #touch button{flex:0 1 72px}.playing #touch button:nth-child(2){margin-right:auto}}
 @media(pointer:coarse),(max-width:800px),(max-height:510px){body.playing footer{display:flex;position:relative;justify-content:center}body.playing footer .keys{display:none}#exit{width:auto;padding:0 12px}}
 @media(max-height:510px) and (orientation:landscape){body.playing footer{position:fixed;left:10px;top:13%;margin:0;z-index:5}#exit{font-size:12px;height:25px}}
+
+#rotate,.mobile [data-do=local]{display:none}
+.mobile .duo button{width:100%}
+.mobile #wrap{padding-inline:max(6px,env(safe-area-inset-left),env(safe-area-inset-right))}
+body.playing{user-select:none;overscroll-behavior:none;touch-action:none}
+html:has(.mobile.playing),.mobile.playing{overflow:hidden;height:100dvh;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-user-select:none}
+.mobile.playing header,.mobile.playing footer .keys{display:none}
+.mobile.playing #wrap{min-width:0;width:100%;padding:0;display:grid;justify-items:center}
+.mobile.playing #scene{width:min(100%,177.78dvh);height:auto;aspect-ratio:16/9;border:0;border-radius:0;box-shadow:none}
+.mobile.playing footer{display:block;position:fixed;left:max(8px,env(safe-area-inset-left));top:14%;margin:0;z-index:5}
+.mobile.playing #exit{width:auto;height:28px;padding:0 9px;font-size:13px}
+.mobile.playing #touch{display:block;position:fixed;inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));height:0;opacity:1;z-index:6}
+.mobile #touch button{--cd:0deg;position:absolute;bottom:0;border-radius:50%;background:#24203fc7;box-shadow:0 2px 0 #221e45;color:white;border:2px solid #fff9dfdd;width:60px;min-height:60px;font-size:13px;-webkit-tap-highlight-color:transparent}
+.mobile #touch span,.mobile #touch img{pointer-events:none;position:relative;z-index:1}
+.mobile #touch img{width:38px}
+.mobile #touch button:before{content:'';position:absolute;inset:-4px;mask:radial-gradient(transparent 60%,black 62%);background:conic-gradient(#ffcd4a var(--cd),transparent 0);border-radius:50%}
+.mobile #touch button:active{background:#dc613ce6;transform:scale(.96)}
+.mobile #touch [data-key=left]{left:0;font-size:25px}
+.mobile #touch [data-key=right]{left:70px;font-size:25px}
+.mobile #touch [data-key=jump]{right:0;width:76px;min-height:76px;background:#ffda57dc;color:var(--ink);font-size:16px}
+.mobile #touch [data-key=push]{right:85px}
+.mobile #touch [data-key=peel]{right:70px;bottom:69px}
+.mobile #touch [data-key=item]{right:4px;bottom:84px}
+@media(orientation:portrait){
+ .mobile.playing #rotate{display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#252340f5;z-index:7;color:var(--paper);font-size:24px}
+ #rotate:before{content:'↻';font-size:72px;color:var(--gold)}
+ .mobile.playing footer{z-index:8}
+}
+@media(orientation:landscape) and (max-height:580px){
+ body:not(.playing) #wrap{width:100%;min-width:0;padding-block:5px}
+ body:not(.playing) header{margin:0 6px 6px;min-height:38px}
+ body:not(.playing) #scene{height:calc(100dvh - 60px);aspect-ratio:auto}
+ body:not(.playing) #world{height:100%;width:100%}
+ body:not(.playing) #overlay{position:absolute;inset:0;display:block;padding:0}
+ .hero{width:51%;top:10%}.head{font-size:7.2cqw!important}.tagline{font-size:1.9cqw}
+ #overlay .card{position:absolute;top:49%;right:1%;width:47%;transform:translateY(-50%);max-height:94%;overflow:auto;font-size:14px;gap:9px;padding:12px}
+ #overlay .end{position:absolute;background:#23214166}#overlay .end .card{right:50%;transform:translate(50%,-50%);width:62%}
+ .card h2{font-size:20px}.card .big,.card input{font-size:16px;min-height:35px;padding-block:6px}.card .duo button{font-size:15px}
+ body:not(.playing) footer{display:none}
+}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.choices .option{min-height:30px;font-size:.82em;overflow-wrap:anywhere}
+.notice{background:#f4eacb;padding:7px;border-radius:8px;font-size:.88em}
+.mobile #touch button[data-key]{touch-action:none}
+@media (max-width:910px){footer .keys{flex-wrap:wrap;gap:10px}}
+.mobile.playing #touch button{flex:none}
+.mobile.playing #touch button:nth-child(2){margin:0}
+@media(orientation:landscape) and (max-height:580px){
+ body:not(.playing) #overlay .card{display:flex;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+ body:not(.playing) #overlay .card>*{flex-shrink:0}
+ body:not(.playing) #overlay .card .big{min-height:37px}
+ .mobile:not(.playing) #overlay .card{width:51%;gap:7px;padding:10px}
+ .mobile .hero{width:48%}.mobile .hero .tagline{font-size:2cqw;color:var(--ink);text-shadow:0 1px 0 white,1px 0 0 white,0 -1px 0 white,-1px 0 0 white}
+}
+dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.guide{background:#ede5d5;padding:10px;border-radius:12px;display:grid;gap:6px}
+.guide div{display:flex;align-items:center;gap:8px;font-size:15px}
+.guide img{width:28px}
+.mobile.playing footer{margin-top:env(safe-area-inset-top)}
+.mobile.playing #scene{width:min(calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.77778))}
 </style></head><body><div id="wrap">
 <header><div class="brand"><img id="logo" alt=""><div>PAW <span>PANIC!</span></div></div><div class="right"><select id="language" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">简体中文</option><option value="es">Español</option></select><button class="tool" id="sound"></button><button class="tool" id="help"></button></div></header>
 <main id="scene"><canvas id="world" width="480" height="270"></canvas><canvas id="hud"></canvas><div id="overlay"></div></main>
-<div id="touch"></div><footer></footer></div>
+<div id="rotate"></div><div id="touch"></div><footer></footer></div>
 <dialog id="dialog"></dialog><div role="status" id="toast"></div>
 <script>GAME_SCRIPTS</script></body></html>

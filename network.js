@@ -5,16 +5,25 @@ function remember(code,value){
 function acceptState(s,mid){
  if(party&&(s.race<party.race||s.now<party.now))return
  const fresh=!party||party.race!==s.race
- const repaint=fresh||party.stage!==s.stage||party.start!==s.start||party.who!==s.who||JSON.stringify(party.players)!==JSON.stringify(s.players)
+ const repaint=fresh||party.rule!==s.rule||party.stage!==s.stage||party.start!==s.start||party.who!==s.who||JSON.stringify(party.players)!==JSON.stringify(s.players)
  const skew=s.now-mid
  estimate=fresh?skew:estimate+limit(skew-estimate,-70,70)*.18
- party=s;stage=s.stage;token=s.token;room=s.code;mode='online'
+ party=s;rule=s.rule||'race';stage=s.stage;token=s.token;room=s.code;mode='online'
  if(!s.start){
   if(scene!=='menu'&&dialog.open)dialog.close()
   scene='menu';if(repaint)paintUI();return
  }
  if(fresh||scene==='menu')begin(s.players,s.start)
  if(scene!=='play')return
+ course.state=s.arena||course.state
+ for(const a of runners){
+  a.out=course.state.out[a.i]!=null
+  if(a.i!==s.who)continue
+  for(const [id,sig] of Object.entries(a.signals)){
+   if(course.state.flags[id]?.t>=sig.t-100||s.now-s.start-sig.t>4000)delete a.signals[id]
+   else course.state.flags[id]=sig
+  }
+ }
  endTime=s.end
  s.runners.forEach((f,i)=>{
   if(!f)return
@@ -27,12 +36,12 @@ function acceptState(s,mid){
   if(s.over||fresh||i===s.who){r.x=x;r.y=y}
   Object.assign(r,rest,{tx:x,ty:y})
   if(fresh&&i===s.who){
-   r.save=course.filter(p=>p.type==='save'&&p.x<=x).at(-1)?.i||0
+   r.save=f.save||0
    const spawn=course[r.save]
-   if(r.finish==null)Object.assign(r,{x:spawn.x+38,y:spawn.y,ground:r.save,dead:false,air:false})
+   if(r.finish==null&&rule==='race')Object.assign(r,{x:spawn.x+38,y:spawn.y,ground:r.save,dead:false,air:false})
   }
  })
- if(s.over)finishRace()
+ if(s.over){simTime=Math.min(s.end,s.arena.done??(s.now-s.start));finishRace()}
 }
 async function exchange(q,generation){
  const sent=Date.now()
@@ -49,6 +58,12 @@ async function exchange(q,generation){
    return
   }
   acceptState(s,(sent+Date.now())/2)
+  const pick=q.frame?.pick,me=runners[s.who]
+  if(pick&&s.race===q.race&&me?.pick===pick&&s.now>=s.start){
+   const grant=s.arena?.cans[pick.id]
+   if(grant?.i===s.who&&grant.nonce===pick.nonce&&!me.item)receiveLoot(me,grant.item,fx)
+   me.pick=null
+  }
   return true
  }catch(e){
   if(generation===session&&(!party||Date.now()-lastGood>3000))toast(tr('retry'))

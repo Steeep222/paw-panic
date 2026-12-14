@@ -2,6 +2,43 @@ const langs=['ko','en','ja','zh','es']
 let lang=new URL(location.href).searchParams.get('lang')||read('locale')||navigator.language.split('-')[0]
 if(!langs.includes(lang))lang='en'
 const words={
+ mintInfo:['3초간 이동 속도 1.5배','1.5× speed for 3 s','3秒間、速度1.5倍','3秒内速度提升至1.5倍','Velocidad ×1,5 durante 3 s'],
+ wingInfo:['6초 안에 공중 점프 1회','One air jump within 6 s','6秒以内に空中ジャンプ1回','6秒内可空中跳跃一次','Un salto aéreo en 6 s'],
+ shieldInfo:['8초 안에 공격이나 함정 1회 방어','Blocks one hit or trap for 8 s','8秒間に攻撃や罠を1回防ぐ','8秒内抵挡一次攻击或陷阱','Bloquea un golpe o trampa en 8 s'],
+ yarnInfo:['바라보는 쪽으로 굴려 상대를 밀어요.','Roll forward to knock a rival back.','前に転がして相手を飛ばす。','向前滚动击退对手。','Rueda y empuja a un rival.'],
+ boneInfo:['바로 앞 순위를 0.8초 기절시켜요. 1위는 직선 발사!','Stun the next rival for 0.8 s. Leaders shoot straight.','前の相手を0.8秒気絶。首位なら直進。','击晕前一名0.8秒，第一名直射。','Aturde al siguiente 0,8 s. El líder dispara en línea recta.'],
+ inkInfo:['3초간 상대 화면의 가장자리를 가려요.','Darkens rival screen edges for 3 s.','3秒間、相手の視界の端を隠す。','遮挡对手屏幕边缘3秒。','Oscurece los bordes rivales 3 s.'],
+ fakeInfo:['발밑에 10초간 가짜 상자를 놓아요.','Plant a decoy for 10 s.','足元に10秒間、偽の箱を置く。','放置假箱子10秒。','Coloca un señuelo durante 10 s.'],
+ pawInfo:['다음 밀치기의 범위와 힘이 2배','Double range and power for the next shove','次の押し出しの範囲と威力が2倍','下次推开范围和力度翻倍','Doble alcance y fuerza al empujar'],
+
+ playNow:['게임 시작','Play','開始','开始游戏','Jugar'],
+ scores:['게임 결과','Results','結果','比赛结果','Resultados'],
+ market:['생선 시장','Fish Market','魚市場','鱼市','Pescadería'],
+ factory:['통조림 공장','Cannery','缶詰工場','罐头工厂','Enlatadora'],
+ deck:['폭풍 갑판','Storm Deck','嵐の甲板','风暴甲板','Cubierta'],
+ tower:['등대 탑','Lighthouse','灯台','灯塔','Faro'],
+ sky:['구름 캣타워','Cloud Castle','雲の塔','云端猫塔','Torre Nube'],
+ arena:['생선 광장','Fish Plaza','魚広場','鱼广场','Plaza'],
+ race:['레이스','Race','レース','竞速','Carrera'],
+ tide:['밀물 서바이벌','Rising tide','満潮サバイバル','涨潮生存','Marea'],
+ steal:['생선 도둑','Fish thief','魚泥棒','偷鱼大赛','Roba peces'],
+ watch:['관전 중','Watching','観戦中','观战','Viendo'],
+ tideHelp:['120초 동안 차오르는 물을 피해 끝까지 살아남으세요. 탈락하면 관전합니다.','Outlast the rising water for 120 s. Watch after elimination.','120秒間、海を避けて最後まで残ろう。脱落後は観戦。','躲避上涨的水，存活到最后。淘汰后观战，限时120秒。','Sobrevive a la marea durante 120 s. Tras caer puedes observar.'],
+ stealHelp:['생선을 총 30초 들면 승리! 공격을 받으면 생선을 놓쳐요. 제한 시간은 120초입니다.','Hold the fish for 30 s total. Hits make you drop it. Time limit 120 s.','合計30秒持てば勝利！攻撃されると落とします。制限120秒。','累计持鱼30秒获胜。受击掉鱼，限时120秒。','Lleva el pez 30 s en total. Si te golpean lo pierdes. Límite de 120 s.'],
+ climb:['발판을 따라 위로 점프하세요. 떨어질 때 상대를 밟으면 기절시킬 수 있어요.','Jump upward. Land on a rival to stun them.','上へジャンプ。相手を踏むと気絶します。','向上跳，踩中对手可击晕。','Salta hacia arriba y pisa a un rival para aturdirlo.'],
+
+ item:['아이템','Item','アイテム','道具','Objeto'],
+ mint:['캣닢','Catnip','またたび','猫薄荷','Hierba gatera'],
+ wing:['날개','Wings','翼','翅膀','Alas'],
+ shield:['방울 방패','Bubble','バリア','泡泡盾','Burbuja'],
+ yarn:['털실 뭉치','Yarn','毛糸玉','毛线球','Ovillo'],
+ bone:['생선 가시','Fishbone','魚の骨','鱼骨','Espina'],
+ ink:['먹물','Ink','スミ','墨汁','Tinta'],
+ fake:['가짜 상자','Decoy','偽の箱','假箱子','Señuelo'],
+ paw:['대왕 발바닥','Giant paw','巨大な肉球','巨爪','Zarpa gigante'],
+ rotate:['화면을 돌려주세요','Rotate to landscape','横向きにしてください','请横屏游戏','Gira el dispositivo'],
+ itemHelp:['통조림에 닿으면 아이템 하나를 얻어요. C로 사용하세요. 2P는 I, 모바일은 아이템 버튼이에요.','Touch a can for an item. Use C, I for player 2 or the item button.','缶を取ってCで使用。2PはI、スマホはアイテムボタン。','碰罐头获得道具，按C使用。2P按I，手机点道具。','Toca una lata. Usa C, I para J2 o el botón de objeto.'],
+ left:['왼쪽','Left','左','左','Izquierda'],right:['오른쪽','Right','右','右','Derecha'],
  tricks:['빨간 가시는 ! 표시 직후 솟아요. 보라색 발판은 위쪽 막대가 다 줄어들면 사라져요.','Spikes pop up after a warning. Purple platforms vanish when their bar runs out.','！の後にトゲが出ます。紫の足場はゲージが切れると消えます。','看到感叹号后躲开尖刺。紫色平台的进度条耗尽就会消失。','Tras el aviso salen pinchos. El suelo morado desaparece al agotarse la barra.'],
  grade:['난이도','Difficulty','難易度','难度','Dificultad'],
  title:['밀지 마냥!','Paw Panic!','押すなニャ！','别推喵！','¡Gatocarrera!'],
@@ -68,4 +105,4 @@ const words={
  keyTip:['키보드 두 명은 아래 키를 사용하세요.','Local duo uses separate keys.','2人プレイは下のキーを使用。','双人模式分别使用以下按键。','Usa estas teclas para dos jugadores.']
 }
 const tr=k=>words[k]?.[langs.indexOf(lang)]||k
-const stageName=i=>tr(['day','sun','night'][i])
+const stageName=i=>tr(['day','sun','night','market','factory','deck','tower','sky','arena'][i])
