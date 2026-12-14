@@ -91,7 +91,8 @@ async function api(db,q){
     arena.flags[id]={by:who,t:Math.min(elapsed,Math.round(sig.t)),x:clampNum(sig.x,0,10000),y:clampNum(sig.y,-4000,300)}
    }
    const pick=q.frame.pick,box=pick&&course.cans.find(b=>b.id===pick.id)
-   if(box&&!q.frame.item&&Number.isInteger(pick.nonce)&&Math.abs(q.frame.x-box.x)<55&&Math.abs(q.frame.y-box.y)<70&&canReady(arena,pick.id,elapsed)){
+   if(box&&!q.frame.item&&Number.isInteger(pick.nonce)&&pick.nonce>=0&&Math.abs(elapsed-pick.nonce)<2000&&
+    (!arena.cans[pick.id]||pick.nonce>=arena.cans[pick.id].t+4000)&&Math.abs(q.frame.x-box.x)<55&&Math.abs(q.frame.y-box.y)<70&&canReady(arena,pick.id,elapsed)){
     const list=(await take('SELECT seat,frame,finish FROM runners WHERE code=? AND race=?',code,game.race).all()).results
     const rank=list.filter(v=>v.seat!==who&&arena.out[v.seat]==null&&(game.rule==='steal'?
      scoreAt(arena,v.seat,elapsed)>scoreAt(arena,who,elapsed):

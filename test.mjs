@@ -211,10 +211,14 @@ console.log('Abilities, traps, branches, vertical ranking and both party modes O
  db.exec(schema.split('CREATE INDEX IF NOT EXISTS race_frames')[0])
  db.prepare('INSERT INTO parties(code,touched,content) VALUES(?,?,?)').run('ABCDEF',Date.now(),JSON.stringify({players:[{token:'unit',name:'cat',color:2}],race:1,stage:1,start:0}))
  db.exec(schema)
- const DB={prepare(sql){const q=db.prepare(sql);return {bind(...args){return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)})}}}}}
+ const DB={prepare(sql){const q=db.prepare(sql);return {bind(...args){return {first:()=>q.get(...args),all:()=>({results:q.all(...args)}),run:()=>({meta:q.run(...args)})}}}}}
  const poll=new Function(js+'\n'+readFileSync(new URL('engine.js',import.meta.url),'utf8')+'\nreturn api')()
  const legacy=await poll(DB,{op:'poll',code:'ABCDEF',token:'unit'})
  assert.equal(legacy.rule,'race');assert.equal(legacy.stage,1);assert.equal(legacy.players[0].name,'cat')
+ const replay={players:[{token:'unit',name:'cat',color:2}],race:2,stage:1,start:Date.now()-7450}
+ db.prepare('UPDATE parties SET content=? WHERE code=?').run(JSON.stringify(replay),'ABCDEF')
+ const delayed=await poll(DB,{op:'frame',code:'ABCDEF',token:'unit',race:2,frame:{x:202,y:203,pick:{id:0,nonce:380}}})
+ assert.deepEqual(delayed.arena.cans,{})
  db.close()
  console.log('Existing rooms preserved after migration')
 }
@@ -242,6 +246,9 @@ try{
  const lobby=await api('stage',{...admin,stage:2})
  assert.equal(lobby.stage,2)
  assert.equal(new Set(lobby.players.map(v=>v.color)).size,8)
+ // Open the eight client connections before the synchronized start.
+ const ready=await Promise.all(seats.map(seat=>api('poll',seat)))
+ assert(ready.every(s=>s.players.length===8))
  const {race,start}=await api('start',admin)
  assert(start>0)
  const seen=await api('poll',guestId)
@@ -252,14 +259,18 @@ try{
  await api('frame',{...admin,race,frame})
  const state=await api('frame',{...guestId,race,frame:{x:88,y:203,d:-1}})
  assert.equal(state.runners[0].push.x,55)
- assert.equal((await api('poll',admin)).runners[1].x,88)
+ const tick=await api('poll',admin)
+ assert.equal(tick.runners[1].x,88)
+ const pressedAt=tick.now-start
  const results=await Promise.all(seats.map((seat,i)=>api('frame',{...seat,race,frame:{
-  x:202,y:203,d:1,pick:{id:0,nonce:i+40},bananas:[{x:190,y:203,t:180,base:0,owner:i}]
+  x:202,y:203,d:1,pick:{id:0,nonce:pressedAt},bananas:[{x:190,y:203,t:pressedAt,base:0,owner:i}]
  }})))
  assert.equal(new Set(results.map(s=>s.arena.cans[0].i)).size,1)
+ console.log('Pickup window (ms)',Math.max(...results.map(s=>s.now))-Math.min(...results.map(s=>s.now)))
  const snapshot=await api('poll',guestId)
  assert.deepEqual(snapshot.runners.map(p=>p.bananas[0].owner),[0,1,2,3,4,5,6,7])
  const owner=snapshot.arena.cans[0].i
+ assert.equal(snapshot.arena.cans[0].nonce,pressedAt)
  const stamp=snapshot.now-snapshot.start
  await api('frame',{...seats[owner],race,frame:{x:200,y:203,shots:[{x:222,y:195,t:stamp,d:1,kind:'yarn'}]}})
  const other=(owner+1)%8
